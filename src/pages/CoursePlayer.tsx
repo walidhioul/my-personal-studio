@@ -159,6 +159,26 @@ const CoursePlayer = () => {
 
   const videos = learningData?.videos ?? [];
 
+  /*
+   * The backend is the source of truth for completed videos
+   * (`videos[].completed`). Seed the local set from it when
+   * the learning content loads, keeping any videos the user
+   * completes during this session.
+   */
+  useEffect(() => {
+    setCompletedLessons((previous) => {
+      const next = new Set(previous);
+
+      videos.forEach((video) => {
+        if (video.completed) {
+          next.add(video.id);
+        }
+      });
+
+      return next;
+    });
+  }, [videos]);
+
   const resources = learningData?.resources ?? [];
 
   /* ------------------------------------------------------------------------ */

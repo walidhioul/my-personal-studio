@@ -26,6 +26,7 @@ import {
   useUpdateEvaluationQuiz,
   useDeleteEvaluationQuiz,
 } from "@/hooks/useAdminEvaluationQuizzes";
+import { toDraft } from "@/components/admin/evaluation-quiz/quizUtils";
 import type {
   EvaluationQuizPayload,
   AdminEvaluationQuiz,
@@ -141,7 +142,7 @@ const AdminEvaluationQuizzes = () => {
           {formOpen && (
             <Suspense fallback={<Skeleton className="h-64 w-full" />}>
               <EvaluationQuizForm
-                initialValues={editingQuiz ?? undefined}
+                initialValue={editingQuiz ? toDraft(editingQuiz) : undefined}
                 submitting={createMutation.isPending || updateMutation.isPending}
                 submitLabel={editingQuiz ? "Save Changes" : "Create Quiz"}
                 onCancel={() => {

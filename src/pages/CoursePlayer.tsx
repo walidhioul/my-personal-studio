@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useLanguage } from "@/i18n/LanguageContext";
 import {
@@ -157,7 +157,30 @@ const CoursePlayer = () => {
 
   const isEnrolled = learningData?.is_enrolled ?? false;
 
-  const videos = learningData?.videos ?? [];
+  const videos = useMemo(
+    () => learningData?.videos ?? [],
+    [learningData],
+  );
+
+  /*
+   * The backend is the source of truth for completed videos
+   * (`videos[].completed`). Seed the local set from it when
+   * the learning content loads, keeping any videos the user
+   * completes during this session.
+   */
+  useEffect(() => {
+    setCompletedLessons((previous) => {
+      const next = new Set(previous);
+
+      videos.forEach((video) => {
+        if (video.completed) {
+          next.add(video.id);
+        }
+      });
+
+      return next;
+    });
+  }, [videos]);
 
   const resources = learningData?.resources ?? [];
 

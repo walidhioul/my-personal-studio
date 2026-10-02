@@ -293,20 +293,6 @@ const CoursePlayer = () => {
       return;
     }
 
-    /*
-     * For enrolled users, automatically mark the
-     * current lesson as completed when going next.
-     */
-    if (isEnrolled && currentLesson) {
-      setCompletedLessons((previous) => {
-        const next = new Set(previous);
-
-        next.add(currentLesson.id);
-
-        return next;
-      });
-    }
-
     setActiveLesson((previous) => previous + 1);
   };
 
@@ -318,30 +304,6 @@ const CoursePlayer = () => {
     setActiveLesson((previous) => previous - 1);
   };
 
-  /* ------------------------------------------------------------------------ */
-  /* Completion                                                               */
-  /* ------------------------------------------------------------------------ */
-
-  const toggleComplete = (lessonId: number) => {
-    /*
-     * Non-enrolled users don't have progress.
-     */
-    if (!isEnrolled) {
-      return;
-    }
-
-    setCompletedLessons((previous) => {
-      const next = new Set(previous);
-
-      if (next.has(lessonId)) {
-        next.delete(lessonId);
-      } else {
-        next.add(lessonId);
-      }
-
-      return next;
-    });
-  };
 
   /* ------------------------------------------------------------------------ */
   /* Resource download                                                        */
@@ -877,16 +839,7 @@ const CoursePlayer = () => {
                         {/* ================================================= */}
 
                         {isEnrolled && (
-                          <button
-                            type="button"
-                            onClick={() => toggleComplete(video.id)}
-                            className="mt-0.5 shrink-0"
-                            aria-label={
-                              isCompleted
-                                ? "Mark as incomplete"
-                                : "Mark as complete"
-                            }
-                          >
+                          <span className="mt-0.5 shrink-0">
                             {isCompleted ? (
                               <CheckCircle2
                                 size={18}
@@ -898,7 +851,7 @@ const CoursePlayer = () => {
                                 className="text-muted-foreground"
                               />
                             )}
-                          </button>
+                          </span>
                         )}
 
                         {/* ================================================= */}

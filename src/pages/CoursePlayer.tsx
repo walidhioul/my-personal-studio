@@ -157,7 +157,10 @@ const CoursePlayer = () => {
 
   const isEnrolled = learningData?.is_enrolled ?? false;
 
-  const videos = learningData?.videos ?? [];
+  const videos = useMemo(
+    () => learningData?.videos ?? [],
+    [learningData],
+  );
 
   /*
    * The backend is the source of truth for completed videos

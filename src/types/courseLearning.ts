@@ -18,6 +18,7 @@ export interface CourseLearningVideo {
   duration: number | null;
   order: number;
   is_free_preview: boolean;
+  completed: boolean;
   status: string;
   created_at: string;
   player_url: string | null;

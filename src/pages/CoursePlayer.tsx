@@ -206,15 +206,26 @@ const CoursePlayer = () => {
     (videoId: number) => {
       if (!courseId || !isEnrolled) return;
 
-      completeVideoMutation.mutate({ courseId, videoId });
+      /*
+       * The bar mirrors the backend's `completed` flag, so the
+       * video only counts once the API confirms the completion.
+       */
+      completeVideoMutation.mutate(
+        { courseId, videoId },
+        {
+          onSuccess: (result) => {
+            if (result?.data?.completed) {
+              setCompletedLessons((previous) => {
+                const next = new Set(previous);
 
-      setCompletedLessons((previous) => {
-        const next = new Set(previous);
+                next.add(videoId);
 
-        next.add(videoId);
-
-        return next;
-      });
+                return next;
+              });
+            }
+          },
+        },
+      );
     },
     // The mutation object is stable enough for this callback.
     // eslint-disable-next-line react-hooks/exhaustive-deps

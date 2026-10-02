@@ -141,7 +141,7 @@ const AdminEvaluationQuizzes = () => {
           {formOpen && (
             <Suspense fallback={<Skeleton className="h-64 w-full" />}>
               <EvaluationQuizForm
-                initialValues={editingQuiz ?? undefined}
+                initialValue={editingQuiz ?? undefined}
                 submitting={createMutation.isPending || updateMutation.isPending}
                 submitLabel={editingQuiz ? "Save Changes" : "Create Quiz"}
                 onCancel={() => {

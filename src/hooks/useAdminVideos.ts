@@ -29,28 +29,65 @@ export const adminVideoKeys = {
 
 
 /* =========================================================
-   LIST VIDEOS
+   LIST VIDEOS (per course)
 ========================================================= */
 
-export function useAdminVideos(
-  courseId: number | "all"
+// Old "fetch all videos on load" hook — replaced by
+// useAdminCourseVideos below, which fetches only once a
+// course is selected. Kept for reference, no longer used.
+//
+// export function useAdminVideos(
+//   courseId: number | "all"
+// ) {
+//   return useQuery({
+//     queryKey:
+//       courseId === "all"
+//         ? adminVideoKeys.all
+//         : adminVideoKeys.byCourse(courseId),
+//
+//     queryFn: () =>
+//       courseId === "all"
+//         ? admin.listAllVideos()
+//         : admin.listCourseVideos(courseId),
+//
+//     select: (r) =>
+//       r.data ?? [],
+//
+//     staleTime:
+//       2 * 60 * 1000,
+//   });
+// }
+
+export const adminCourseVideoKeys = {
+  byCourse: (courseId: number) =>
+    ["admin-videos", courseId] as const,
+};
+
+export function useAdminCourseVideos(
+  courseId: number | null
 ) {
   return useQuery({
     queryKey:
-      courseId === "all"
-        ? adminVideoKeys.all
-        : adminVideoKeys.byCourse(courseId),
+      adminCourseVideoKeys.byCourse(
+        courseId ?? 0
+      ),
 
     queryFn: () =>
-      courseId === "all"
-        ? admin.listAllVideos()
-        : admin.listCourseVideos(courseId),
+      admin.listCourseVideos(
+        courseId as number
+      ),
+
+    enabled: !!courseId,
 
     select: (r) =>
-      r.data ?? [],
+      [...(r.data ?? [])].sort(
+        (a, b) =>
+          (a.order ?? 0) -
+          (b.order ?? 0)
+      ),
 
     staleTime:
-      2 * 60 * 1000,
+      60 * 1000,
   });
 }
 

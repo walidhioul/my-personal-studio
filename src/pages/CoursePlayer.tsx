@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -75,17 +76,15 @@ const formatFileSize = (bytes: number | null | undefined): string => {
 };
 
 /* -------------------------------------------------------------------------- */
-/* Component                                                                  */
+/* Safe URL                                                                   */
 /* -------------------------------------------------------------------------- */
 
-/**
- * Only ever hand http(s) URLs to the browser. Blocks javascript:/data: URLs if
- * a malicious or malformed value ever reaches the client from the API.
- */
 const safeUrl = (url?: string | null): string | null => {
   if (!url) return null;
+
   try {
     const parsed = new URL(url, window.location.origin);
+
     return parsed.protocol === "https:" || parsed.protocol === "http:"
       ? parsed.href
       : null;
@@ -93,6 +92,10 @@ const safeUrl = (url?: string | null): string | null => {
     return null;
   }
 };
+
+/* -------------------------------------------------------------------------- */
+/* Component                                                                  */
+/* -------------------------------------------------------------------------- */
 
 const CoursePlayer = () => {
   const navigate = useNavigate();
@@ -126,7 +129,7 @@ const CoursePlayer = () => {
   const accessResourceMutation = useAccessCourseResource();
 
   /* ------------------------------------------------------------------------ */
-  /* Video completion (fired at 80% watched)                                 */
+  /* Video completion                                                        */
   /* ------------------------------------------------------------------------ */
 
   const completeVideoMutation = useCompleteVideo();
@@ -162,12 +165,6 @@ const CoursePlayer = () => {
     [learningData],
   );
 
-  /*
-   * The backend is the source of truth for completed videos
-   * (`videos[].completed`). Seed the local set from it when
-   * the learning content loads, keeping any videos the user
-   * completes during this session.
-   */
   useEffect(() => {
     setCompletedLessons((previous) => {
       const next = new Set(previous);
@@ -185,7 +182,7 @@ const CoursePlayer = () => {
   const resources = learningData?.resources ?? [];
 
   /* ------------------------------------------------------------------------ */
-  /* Sort videos by `order`                                                  */
+  /* Sort videos by order                                                     */
   /* ------------------------------------------------------------------------ */
 
   const sortedVideos = useMemo<CourseLearningVideo[]>(() => {
@@ -199,17 +196,28 @@ const CoursePlayer = () => {
   const currentLesson = sortedVideos[activeLesson];
 
   /* ------------------------------------------------------------------------ */
-  /* Watch tracking                                                          */
+  /* Resources for current lesson                                             */
+  /* ------------------------------------------------------------------------ */
+
+  const currentResources = useMemo(() => {
+    if (!currentLesson) {
+      return [];
+    }
+
+    return resources
+      .filter((resource) => resource.order === currentLesson.order)
+      .slice()
+      .sort((a, b) => a.order - b.order);
+  }, [resources, currentLesson]);
+
+  /* ------------------------------------------------------------------------ */
+  /* Watch tracking                                                           */
   /* ------------------------------------------------------------------------ */
 
   const handleWatchThreshold = useCallback(
     (videoId: number) => {
       if (!courseId || !isEnrolled) return;
 
-      /*
-       * The bar mirrors the backend's `completed` flag, so the
-       * video only counts once the API confirms the completion.
-       */
       completeVideoMutation.mutate(
         { courseId, videoId },
         {
@@ -315,7 +323,6 @@ const CoursePlayer = () => {
     setActiveLesson((previous) => previous - 1);
   };
 
-
   /* ------------------------------------------------------------------------ */
   /* Resource download                                                        */
   /* ------------------------------------------------------------------------ */
@@ -337,13 +344,6 @@ const CoursePlayer = () => {
         throw new Error("Download URL was not returned.");
       }
 
-      /*
-       * Open the URL returned by the backend.
-       *
-       * The backend remains responsible for
-       * checking whether the user is allowed
-       * to download the resource.
-       */
       window.open(downloadUrl, "_blank", "noopener,noreferrer");
     } catch (error) {
       console.error("Failed to download resource:", error);
@@ -361,13 +361,13 @@ const CoursePlayer = () => {
       {/* ================================================================== */}
 
       <header className="h-14 bg-card border-b border-border flex items-center px-4 gap-3 sticky top-0 z-50">
-        {/* Back */}
         <button
           type="button"
           onClick={() => navigate(-1)}
           className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors shrink-0"
         >
           {isRtl ? <ArrowRight size={16} /> : <ArrowLeft size={16} />}
+
           <span className="hidden sm:inline">
             {lang === "en" ? "Back" : "رجوع"}
           </span>
@@ -375,14 +375,9 @@ const CoursePlayer = () => {
 
         <div className="h-5 w-px bg-border" />
 
-        {/* Course title */}
         <h1 className="text-sm font-semibold text-foreground truncate flex-1">
           {course.title}
         </h1>
-
-        {/* ================================================================ */}
-        {/* ENROLLED HEADER                                                  */}
-        {/* ================================================================ */}
 
         {isEnrolled ? (
           <div className="hidden md:flex items-center gap-2 text-xs text-muted-foreground">
@@ -401,10 +396,6 @@ const CoursePlayer = () => {
             </span>
           </div>
         ) : (
-          /* ============================================================ */
-          /* PREVIEW HEADER                                                */
-          /* ============================================================ */
-
           <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-primary bg-primary/10 px-2.5 py-1 rounded-full">
             <Play size={12} />
 
@@ -412,7 +403,6 @@ const CoursePlayer = () => {
           </span>
         )}
 
-        {/* Mobile sidebar button */}
         <Button
           variant="ghost"
           size="icon"
@@ -433,9 +423,7 @@ const CoursePlayer = () => {
         {/* ================================================================= */}
 
         <main className="flex-1 min-w-0">
-          {/* =============================================================== */}
-          {/* PREVIEW NOTICE                                                   */}
-          {/* =============================================================== */}
+          {/* PREVIEW NOTICE */}
 
           {!isEnrolled && (
             <div className="bg-primary/5 border-b border-primary/10 px-4 py-3">
@@ -463,9 +451,7 @@ const CoursePlayer = () => {
             </div>
           )}
 
-          {/* =============================================================== */}
-          {/* VIDEO                                                            */}
-          {/* =============================================================== */}
+          {/* VIDEO */}
 
           <div className="bg-black aspect-video w-full">
             {safeUrl(currentLesson?.player_url) &&
@@ -486,7 +472,10 @@ const CoursePlayer = () => {
             ) : (
               <div className="w-full h-full flex items-center justify-center text-white">
                 <div className="text-center">
-                  <Loader2 className="animate-spin mx-auto mb-3" size={32} />
+                  <Loader2
+                    className="animate-spin mx-auto mb-3"
+                    size={32}
+                  />
 
                   <p className="text-sm">
                     {currentLesson
@@ -502,12 +491,9 @@ const CoursePlayer = () => {
             )}
           </div>
 
-          {/* =============================================================== */}
-          {/* VIDEO NAVIGATION                                                 */}
-          {/* =============================================================== */}
+          {/* VIDEO NAVIGATION */}
 
           <div className="bg-card border-b border-border px-4 py-3 flex items-center justify-between">
-            {/* Previous */}
             <Button
               variant="outline"
               size="sm"
@@ -520,7 +506,6 @@ const CoursePlayer = () => {
               {lang === "en" ? "Previous" : "السابق"}
             </Button>
 
-            {/* Current lesson */}
             {currentLesson ? (
               <div className="text-center min-w-0 px-3">
                 <p className="text-sm font-medium text-foreground truncate">
@@ -539,7 +524,6 @@ const CoursePlayer = () => {
               </div>
             )}
 
-            {/* Next */}
             <Button
               variant="default"
               size="sm"
@@ -553,13 +537,10 @@ const CoursePlayer = () => {
             </Button>
           </div>
 
-          {/* =============================================================== */}
-          {/* TABS                                                             */}
-          {/* =============================================================== */}
+          {/* TABS */}
 
           <div className="border-b border-border bg-card">
             <div className="flex px-4">
-              {/* Overview */}
               <button
                 type="button"
                 onClick={() => setActiveTab("overview")}
@@ -574,7 +555,6 @@ const CoursePlayer = () => {
                 {lang === "en" ? "Overview" : "نظرة عامة"}
               </button>
 
-              {/* Resources */}
               <button
                 type="button"
                 onClick={() => setActiveTab("resources")}
@@ -587,50 +567,43 @@ const CoursePlayer = () => {
                 <FileText size={14} />
 
                 {lang === "en"
-                  ? `Resources (${resources.length})`
-                  : `الموارد (${resources.length})`}
+                  ? `Resources (${currentResources.length})`
+                  : `الموارد (${currentResources.length})`}
               </button>
             </div>
           </div>
 
-          {/* =============================================================== */}
-          {/* TAB CONTENT                                                      */}
-          {/* =============================================================== */}
+          {/* TAB CONTENT */}
 
           <div className="p-6">
-            {/* ============================================================= */}
-            {/* OVERVIEW                                                       */}
-            {/* ============================================================= */}
+            {/* OVERVIEW */}
 
             {activeTab === "overview" && (
               <div className="max-w-2xl space-y-4">
-                {/* Course statistics */}
                 <div className="flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
-                  {/* Level */}
                   <span className="bg-primary/10 text-primary px-2 py-0.5 rounded font-medium">
                     {course.level}
                   </span>
 
-                  {/* Duration */}
                   <span className="flex items-center gap-1">
                     <Clock size={12} />
+
                     {formatDuration(totalDuration)}{" "}
                     {lang === "en" ? "total" : "إجمالي"}
                   </span>
 
-                  {/* Lessons */}
                   <span className="flex items-center gap-1">
                     <ListVideo size={12} />
-                    {sortedVideos.length} {lang === "en" ? "lessons" : "درس"}
+
+                    {sortedVideos.length}{" "}
+                    {lang === "en" ? "lessons" : "درس"}
                   </span>
                 </div>
 
-                {/* Course description */}
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   {course.description}
                 </p>
 
-                {/* Current lesson description */}
                 {currentLesson?.description && (
                   <div className="border border-border rounded-lg p-4">
                     <h3 className="text-sm font-semibold text-foreground mb-1">
@@ -643,7 +616,6 @@ const CoursePlayer = () => {
                   </div>
                 )}
 
-                {/* Preview CTA */}
                 {!isEnrolled && (
                   <div className="border border-primary/20 bg-primary/5 rounded-lg p-4">
                     <h3 className="text-sm font-semibold text-foreground">
@@ -670,18 +642,19 @@ const CoursePlayer = () => {
               </div>
             )}
 
-            {/* ============================================================= */}
-            {/* RESOURCES                                                       */}
-            {/* ============================================================= */}
+            {/* RESOURCES */}
 
             {activeTab === "resources" && (
               <div className="max-w-2xl space-y-3">
                 <h2 className="text-base font-semibold text-foreground mb-3">
-                  {lang === "en" ? "Course Resources" : "موارد الدورة"}
+                  {lang === "en"
+                    ? `Resources for Lesson ${currentLesson?.order ?? ""}`
+                    : `موارد الدرس ${currentLesson?.order ?? ""}`}
                 </h2>
 
-                {/* No resources */}
-                {resources.length === 0 ? (
+                {/* No resources for current lesson */}
+
+                {currentResources.length === 0 ? (
                   <div className="text-center py-10">
                     <FileText
                       size={32}
@@ -694,8 +667,8 @@ const CoursePlayer = () => {
                           ? "Resources are available after enrollment."
                           : "الموارد متاحة بعد التسجيل في الدورة."
                         : lang === "en"
-                          ? "No resources available."
-                          : "لا توجد موارد."}
+                          ? "No resources available for this lesson."
+                          : "لا توجد موارد لهذا الدرس."}
                     </p>
 
                     {!isEnrolled && (
@@ -707,67 +680,70 @@ const CoursePlayer = () => {
                     )}
                   </div>
                 ) : (
-                  /* Resources list */
-                  resources
-                    .slice()
-                    .sort((a, b) => a.order - b.order)
-                    .map((resource) => {
-                      const isDownloading =
-                        accessResourceMutation.isPending &&
-                        accessResourceMutation.variables?.resourceId ===
-                          resource.id;
+                  /* Resources matching current video order */
 
-                      return (
-                        <div
-                          key={resource.id}
-                          className="flex items-center justify-between gap-4 p-3 border border-border rounded-lg hover:bg-muted/30 transition-colors"
-                        >
-                          {/* Resource information */}
-                          <div className="flex items-center gap-3 min-w-0">
-                            <FileText
-                              size={18}
-                              className="text-primary shrink-0"
-                            />
+                  currentResources.map((resource) => {
+                    const isDownloading =
+                      accessResourceMutation.isPending &&
+                      accessResourceMutation.variables?.resourceId ===
+                        resource.id;
 
-                            <div className="min-w-0">
-                              <p className="text-sm font-medium text-foreground truncate">
-                                {resource.title}
-                              </p>
+                    return (
+                      <div
+                        key={resource.id}
+                        className="flex items-center justify-between gap-4 p-3 border border-border rounded-lg hover:bg-muted/30 transition-colors"
+                      >
+                        {/* Resource information */}
 
-                              <p className="text-xs text-muted-foreground mt-0.5">
-                                {resource.mime_type} ·{" "}
-                                {formatFileSize(resource.file_size)}
-                              </p>
-                            </div>
+                        <div className="flex items-center gap-3 min-w-0">
+                          <FileText
+                            size={18}
+                            className="text-primary shrink-0"
+                          />
+
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium text-foreground truncate">
+                              {resource.title}
+                            </p>
+
+                            <p className="text-xs text-muted-foreground mt-0.5">
+                              {resource.mime_type} ·{" "}
+                              {formatFileSize(resource.file_size)}
+                            </p>
                           </div>
-
-                          {/* Download */}
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            disabled={isDownloading}
-                            onClick={() => handleDownload(resource.id)}
-                            className="shrink-0 gap-1.5"
-                          >
-                            {isDownloading ? (
-                              <Loader2 size={14} className="animate-spin" />
-                            ) : (
-                              <Download size={14} />
-                            )}
-
-                            <span className="hidden sm:inline">
-                              {isDownloading
-                                ? lang === "en"
-                                  ? "Preparing..."
-                                  : "جاري التحضير..."
-                                : lang === "en"
-                                  ? "Download"
-                                  : "تحميل"}
-                            </span>
-                          </Button>
                         </div>
-                      );
-                    })
+
+                        {/* Download */}
+
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          disabled={isDownloading}
+                          onClick={() => handleDownload(resource.id)}
+                          className="shrink-0 gap-1.5"
+                        >
+                          {isDownloading ? (
+                            <Loader2
+                              size={14}
+                              className="animate-spin"
+                            />
+                          ) : (
+                            <Download size={14} />
+                          )}
+
+                          <span className="hidden sm:inline">
+                            {isDownloading
+                              ? lang === "en"
+                                ? "Preparing..."
+                                : "جاري التحضير..."
+                              : lang === "en"
+                                ? "Download"
+                                : "تحميل"}
+                          </span>
+                        </Button>
+                      </div>
+                    );
+                  })
                 )}
               </div>
             )}
@@ -780,10 +756,6 @@ const CoursePlayer = () => {
 
         {sidebarOpen && (
           <aside className="hidden lg:flex w-80 shrink-0 flex-col border-s border-border bg-card sticky top-14 max-h-[calc(100vh-3.5rem)]">
-            {/* ============================================================= */}
-            {/* SIDEBAR HEADER                                                 */}
-            {/* ============================================================= */}
-
             <div className="p-4 border-b border-border shrink-0">
               <div className="flex items-center justify-between">
                 <h2 className="font-semibold text-foreground flex items-center gap-2 text-sm">
@@ -799,7 +771,6 @@ const CoursePlayer = () => {
                 {formatDuration(totalDuration)}
               </p>
 
-              {/* Preview label */}
               {!isEnrolled && (
                 <div className="mt-3">
                   <span className="inline-flex items-center gap-1.5 text-xs font-medium text-primary bg-primary/10 px-2 py-1 rounded">
@@ -810,10 +781,6 @@ const CoursePlayer = () => {
                 </div>
               )}
             </div>
-
-            {/* ============================================================= */}
-            {/* LESSON LIST                                                     */}
-            {/* ============================================================= */}
 
             <div className="flex-1 min-h-0 overflow-y-auto">
               <div className="p-2">
@@ -845,10 +812,6 @@ const CoursePlayer = () => {
                             : "hover:bg-muted/50 border border-transparent"
                         }`}
                       >
-                        {/* ================================================= */}
-                        {/* COMPLETION                                         */}
-                        {/* ================================================= */}
-
                         {isEnrolled && (
                           <span className="mt-0.5 shrink-0">
                             {isCompleted ? (
@@ -864,14 +827,6 @@ const CoursePlayer = () => {
                             )}
                           </span>
                         )}
-
-                        {/* ================================================= */}
-                        {/* LESSON BUTTON                                     */}
-                        {/* ================================================= */}
-
-                        {/* ================================================= */}
-                        {/* LESSON BUTTON                                     */}
-                        {/* ================================================= */}
 
                         <button
                           type="button"
@@ -890,13 +845,14 @@ const CoursePlayer = () => {
                           <div className="flex items-center justify-between gap-2">
                             <p
                               className={`text-sm font-medium truncate ${
-                                isActive ? "text-primary" : "text-foreground"
+                                isActive
+                                  ? "text-primary"
+                                  : "text-foreground"
                               }`}
                             >
                               {video.order}. {video.title}
                             </p>
 
-                            {/* Lock non-preview videos for non-enrolled users */}
                             {!isEnrolled && !video.is_free_preview && (
                               <Lock
                                 size={14}
@@ -906,20 +862,18 @@ const CoursePlayer = () => {
                           </div>
 
                           <div className="flex items-center gap-2 mt-1">
-                            {/* Duration */}
                             <p className="text-xs text-muted-foreground flex items-center gap-1">
                               <Play size={10} />
+
                               {formatDuration(video.duration)}
                             </p>
 
-                            {/* Free preview badge */}
                             {video.is_free_preview && (
                               <span className="text-xs text-green-500 font-medium">
                                 {lang === "en" ? "Preview" : "معاينة"}
                               </span>
                             )}
 
-                            {/* Locked badge */}
                             {!isEnrolled && !video.is_free_preview && (
                               <span className="text-xs text-muted-foreground font-medium">
                                 {lang === "en" ? "Locked" : "مقفل"}
@@ -934,10 +888,6 @@ const CoursePlayer = () => {
               </div>
             </div>
 
-            {/* ============================================================= */}
-            {/* SIDEBAR FOOTER - NON ENROLLED                                   */}
-            {/* ============================================================= */}
-
             {!isEnrolled && (
               <div className="border-t border-border p-4 shrink-0">
                 <p className="text-xs text-muted-foreground mb-3">
@@ -947,7 +897,10 @@ const CoursePlayer = () => {
                 </p>
 
                 <Button size="sm" className="w-full" asChild>
-                  <Link to={`/courses/${course.id}/payment`} state={{ course }}>
+                  <Link
+                    to={`/courses/${course.id}/payment`}
+                    state={{ course }}
+                  >
                     Enroll Now
                   </Link>
                 </Button>

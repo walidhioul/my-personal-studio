@@ -18,8 +18,15 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Pencil, Trash2, Loader2 } from "lucide-react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Plus, Pencil, Trash2, Loader2, Eye } from "lucide-react";
 import {
   useEvaluationQuizzes,
   useCreateEvaluationQuiz,
@@ -43,8 +50,12 @@ const AdminEvaluationQuizzes = () => {
   const deleteMutation = useDeleteEvaluationQuiz();
 
   const [formOpen, setFormOpen] = useState(false);
-  const [editingQuiz, setEditingQuiz] = useState<AdminEvaluationQuiz | null>(null);
-  const [deletingQuiz, setDeletingQuiz] = useState<AdminEvaluationQuiz | null>(null);
+  const [editingQuiz, setEditingQuiz] =
+    useState<AdminEvaluationQuiz | null>(null);
+  const [deletingQuiz, setDeletingQuiz] =
+    useState<AdminEvaluationQuiz | null>(null);
+  const [viewingQuiz, setViewingQuiz] =
+    useState<AdminEvaluationQuiz | null>(null);
 
   const openCreate = () => {
     setEditingQuiz(null);
@@ -68,13 +79,18 @@ const AdminEvaluationQuizzes = () => {
         }
       );
     } else {
-      createMutation.mutate(payload, { onSuccess: () => setFormOpen(false) });
+      createMutation.mutate(payload, {
+        onSuccess: () => setFormOpen(false),
+      });
     }
   };
 
   const confirmDelete = () => {
     if (!deletingQuiz) return;
-    deleteMutation.mutate(deletingQuiz.id, { onSuccess: () => setDeletingQuiz(null) });
+
+    deleteMutation.mutate(deletingQuiz.id, {
+      onSuccess: () => setDeletingQuiz(null),
+    });
   };
 
   return (
@@ -86,6 +102,7 @@ const AdminEvaluationQuizzes = () => {
             Create and manage evaluation quizzes, questions and answers
           </p>
         </div>
+
         <Button onClick={openCreate}>
           <Plus size={16} /> Add Evaluation Quiz
         </Button>
@@ -93,29 +110,59 @@ const AdminEvaluationQuizzes = () => {
 
       {isLoading ? (
         <Skeleton className="h-40 w-full" />
+      ) : quizzes.length === 0 ? (
+        <div className="text-center py-10 text-muted-foreground">
+          No evaluation quizzes found.
+        </div>
       ) : (
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Title</TableHead>
               <TableHead>Type</TableHead>
-              <TableHead>Passing score</TableHead>
+              <TableHead>Description</TableHead>
               <TableHead>Questions</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
+
           <TableBody>
             {quizzes.map((quiz) => (
               <TableRow key={quiz.id}>
-                <TableCell className="font-medium">{quiz.title}</TableCell>
+                <TableCell className="font-medium">
+                  {quiz.title}
+                </TableCell>
+
                 <TableCell>{quiz.type}</TableCell>
-                <TableCell>{quiz.passing_score}</TableCell>
+
+                <TableCell className="max-w-xs truncate">
+                  {quiz.description || "-"}
+                </TableCell>
+
                 <TableCell>{quiz.questions.length}</TableCell>
+
                 <TableCell className="text-right space-x-2">
-                  <Button variant="outline" size="icon" onClick={() => openEdit(quiz)}>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => setViewingQuiz(quiz)}
+                  >
+                    <Eye size={16} />
+                  </Button>
+
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => openEdit(quiz)}
+                  >
                     <Pencil size={16} />
                   </Button>
-                  <Button variant="outline" size="icon" onClick={() => setDeletingQuiz(quiz)}>
+
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => setDeletingQuiz(quiz)}
+                  >
                     <Trash2 size={16} />
                   </Button>
                 </TableCell>
@@ -125,26 +172,123 @@ const AdminEvaluationQuizzes = () => {
         </Table>
       )}
 
+      {/* VIEW QUIZ */}
       <Dialog
-        open={formOpen}
+        open={!!viewingQuiz}
         onOpenChange={(open) => {
-          setFormOpen(open);
-          if (!open) setEditingQuiz(null);
+          if (!open) setViewingQuiz(null);
         }}
       >
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{editingQuiz ? "Edit Evaluation Quiz" : "Add Evaluation Quiz"}</DialogTitle>
+            <DialogTitle>{viewingQuiz?.title}</DialogTitle>
+
+            <DialogDescription>
+              {viewingQuiz?.description || "No description"}
+            </DialogDescription>
+          </DialogHeader>
+
+          {viewingQuiz && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-sm text-muted-foreground">Type</p>
+                  <p className="font-medium">{viewingQuiz.type}</p>
+                </div>
+
+                <div>
+                  <p className="text-sm text-muted-foreground">
+                    Questions
+                  </p>
+                  <p className="font-medium">
+                    {viewingQuiz.questions.length}
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                {viewingQuiz.questions
+                  .slice()
+                  .sort((a, b) => a.order - b.order)
+                  .map((question, index) => (
+                    <div
+                      key={question.id}
+                      className="border rounded-lg p-4 space-y-3"
+                    >
+                      <div>
+                        <p className="font-medium">
+                          {index + 1}. {question.question_text}
+                        </p>
+
+                        <p className="text-sm text-muted-foreground">
+                          {question.type}
+                        </p>
+                      </div>
+
+                      <div className="space-y-1">
+                        {question.answers
+                          .slice()
+                          .sort((a, b) => a.order - b.order)
+                          .map((answer) => (
+                            <div
+                              key={answer.id}
+                              className="text-sm pl-4"
+                            >
+                              • {answer.answer_text}
+                            </div>
+                          ))}
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* CREATE / EDIT */}
+      <Dialog
+        open={formOpen}
+        onOpenChange={(open) => {
+          setFormOpen(open);
+
+          if (!open) {
+            setEditingQuiz(null);
+          }
+        }}
+      >
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>
+              {editingQuiz
+                ? "Edit Evaluation Quiz"
+                : "Add Evaluation Quiz"}
+            </DialogTitle>
+
             <DialogDescription>
               Fill in the general information and build the questions.
             </DialogDescription>
           </DialogHeader>
+
           {formOpen && (
-            <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+            <Suspense
+              fallback={<Skeleton className="h-64 w-full" />}
+            >
               <EvaluationQuizForm
-                initialValue={editingQuiz ? toDraft(editingQuiz) : undefined}
-                submitting={createMutation.isPending || updateMutation.isPending}
-                submitLabel={editingQuiz ? "Save Changes" : "Create Quiz"}
+                initialValue={
+                  editingQuiz
+                    ? toDraft(editingQuiz)
+                    : undefined
+                }
+                submitting={
+                  createMutation.isPending ||
+                  updateMutation.isPending
+                }
+                submitLabel={
+                  editingQuiz
+                    ? "Save Changes"
+                    : "Create Quiz"
+                }
                 onCancel={() => {
                   setFormOpen(false);
                   setEditingQuiz(null);
@@ -156,18 +300,44 @@ const AdminEvaluationQuizzes = () => {
         </DialogContent>
       </Dialog>
 
-      <AlertDialog open={!!deletingQuiz} onOpenChange={(open) => !open && setDeletingQuiz(null)}>
+      {/* DELETE */}
+      <AlertDialog
+        open={!!deletingQuiz}
+        onOpenChange={(open) =>
+          !open && setDeletingQuiz(null)
+        }
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete "{deletingQuiz?.title}"?</AlertDialogTitle>
+            <AlertDialogTitle>
+              Delete "{deletingQuiz?.title}"?
+            </AlertDialogTitle>
+
             <AlertDialogDescription>
-              This will permanently delete the quiz and all its questions. This action cannot be undone.
+              This will permanently delete the quiz and all its
+              questions. This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
+
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleteMutation.isPending}>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete} disabled={deleteMutation.isPending}>
-              {deleteMutation.isPending ? <Loader2 size={16} className="animate-spin" /> : "Delete"}
+            <AlertDialogCancel
+              disabled={deleteMutation.isPending}
+            >
+              Cancel
+            </AlertDialogCancel>
+
+            <AlertDialogAction
+              onClick={confirmDelete}
+              disabled={deleteMutation.isPending}
+            >
+              {deleteMutation.isPending ? (
+                <Loader2
+                  size={16}
+                  className="animate-spin"
+                />
+              ) : (
+                "Delete"
+              )}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

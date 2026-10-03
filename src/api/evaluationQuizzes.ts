@@ -1,6 +1,9 @@
 import { apiClient } from "./client";
 
-export type QuestionType = "single_choice" | "multiple_choice" | "true_false";
+export type QuestionType =
+  | "single_choice"
+  | "multiple_choice"
+  | "true_false";
 
 export interface AdminAnswer {
   id?: number;
@@ -39,7 +42,11 @@ export interface EvaluationQuizPayload {
     question_text: string;
     type: QuestionType;
     order: number;
-    answers: { answer_text: string; is_correct: boolean; order: number }[];
+    answers: {
+      answer_text: string;
+      is_correct: boolean;
+      order: number;
+    }[];
   }[];
 }
 
@@ -51,20 +58,33 @@ export interface ApiEnvelope<T> {
   meta?: unknown;
 }
 
-const LIST_URL = "/admin/evaluation-quizzes";
-const CREATE_URL = "/admin/evaluation-quizzes";
+const GET_URL = "/evaluation-quizzes";
+const ADMIN_URL = "/admin/evaluation-quizzes";
 
 export const listEvaluationQuizzes = () =>
-  apiClient.get<ApiEnvelope<AdminEvaluationQuiz[]>>(LIST_URL);
+  apiClient.get<ApiEnvelope<AdminEvaluationQuiz[]>>(GET_URL, {});
 
 export const getEvaluationQuiz = (id: number) =>
-  apiClient.get<ApiEnvelope<AdminEvaluationQuiz>>(`${LIST_URL}/${id}`);
+  apiClient.get<ApiEnvelope<AdminEvaluationQuiz>>(
+    `${ADMIN_URL}/${id}`
+  );
 
 export const createEvaluationQuiz = (payload: EvaluationQuizPayload) =>
-  apiClient.post<ApiEnvelope<AdminEvaluationQuiz>>(CREATE_URL, payload);
+  apiClient.post<ApiEnvelope<AdminEvaluationQuiz>>(
+    ADMIN_URL,
+    payload
+  );
 
-export const updateEvaluationQuiz = (id: number, payload: EvaluationQuizPayload) =>
-  apiClient.put<ApiEnvelope<AdminEvaluationQuiz>>(`${LIST_URL}/${id}`, payload);
+export const updateEvaluationQuiz = (
+  id: number,
+  payload: EvaluationQuizPayload
+) =>
+  apiClient.put<ApiEnvelope<AdminEvaluationQuiz>>(
+    `${ADMIN_URL}/${id}`,
+    payload
+  );
 
 export const deleteEvaluationQuiz = (id: number) =>
-  apiClient.delete<ApiEnvelope<null>>(`${LIST_URL}/${id}`);
+  apiClient.delete<ApiEnvelope<null>>(
+    `${ADMIN_URL}/${id}`
+  );

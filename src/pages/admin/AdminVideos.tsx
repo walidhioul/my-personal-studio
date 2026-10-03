@@ -5,12 +5,12 @@ import {
 } from "react";
 
 import {
-  useAdminVideos,
+  useAdminCourseVideos,
   useAdminCoursesList,
-  useCreateVideo,
-  useUpdateVideo,
-  useDeleteVideo,
-  useReorderVideos,
+  useCreateCourseVideo,
+  useUpdateCourseVideo,
+  useDeleteCourseVideo,
+  useReorderCourseVideos,
 } from "@/hooks/useAdminVideos";
 
 import {
@@ -171,11 +171,11 @@ const AdminVideos = () => {
   ------------------------------------------------------- */
 
   const [
-    courseFilter,
-    setCourseFilter,
+    courseId,
+    setCourseId,
   ] = useState<
-    "all" | number
-  >("all");
+    number | null
+  >(null);
 
 
   /* -------------------------------------------------------
@@ -264,8 +264,8 @@ const AdminVideos = () => {
     isLoading,
     isError,
     error,
-  } = useAdminVideos(
-    courseFilter
+  } = useAdminCourseVideos(
+    courseId
   );
 
 
@@ -274,19 +274,19 @@ const AdminVideos = () => {
   ------------------------------------------------------- */
 
   const createMutation =
-    useCreateVideo();
+    useCreateCourseVideo();
 
 
   const updateMutation =
-    useUpdateVideo();
+    useUpdateCourseVideo();
 
 
   const deleteMutation =
-    useDeleteVideo();
+    useDeleteCourseVideo();
 
 
   const reorderMutation =
-    useReorderVideos();
+    useReorderCourseVideos();
 
 
   /* -------------------------------------------------------
@@ -433,9 +433,15 @@ const AdminVideos = () => {
       null
     );
 
-    setForm(
-      emptyForm
-    );
+    setForm({
+      ...emptyForm,
+      course_id:
+        courseId
+          ? String(
+              courseId
+            )
+          : "",
+    });
 
     setErrors({});
 
@@ -699,8 +705,7 @@ const AdminVideos = () => {
   const openReorder = () => {
 
     if (
-      courseFilter ===
-      "all"
+      !courseId
     ) {
       return;
     }
@@ -743,8 +748,7 @@ const AdminVideos = () => {
     () => {
 
       if (
-        courseFilter ===
-        "all"
+        !courseId
       ) {
         return;
       }
@@ -800,8 +804,7 @@ const AdminVideos = () => {
 
       reorderMutation.mutate(
         {
-          courseId:
-            courseFilter,
+          courseId,
 
           items,
         },

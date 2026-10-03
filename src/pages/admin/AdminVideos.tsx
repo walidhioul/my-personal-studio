@@ -846,13 +846,69 @@ const AdminVideos = () => {
 
         <div className="flex items-center gap-2">
 
+          {/* COURSE FILTER */}
+
+          <Select
+            value={
+              courseId
+                ? String(
+                    courseId
+                  )
+                : ""
+            }
+            onValueChange={(
+              v
+            ) =>
+              setCourseId(
+                Number(v)
+              )
+            }
+            disabled={
+              coursesLoading
+            }
+          >
+
+            <SelectTrigger className="w-[220px]">
+
+              <SelectValue
+                placeholder={
+                  coursesLoading
+                    ? "Loading..."
+                    : "Select a course"
+                }
+              />
+
+            </SelectTrigger>
+
+
+            <SelectContent>
+
+              {courses.map(
+                (c) => (
+
+                  <SelectItem
+                    key={c.id}
+                    value={String(
+                      c.id
+                    )}
+                  >
+                    {c.title}
+                  </SelectItem>
+
+                )
+              )}
+
+            </SelectContent>
+
+          </Select>
+
+
           {/* REORDER */}
 
           <Button
             variant="outline"
             disabled={
-              courseFilter ===
-                "all" ||
+              !courseId ||
               videos.length < 2
             }
             onClick={
@@ -876,6 +932,9 @@ const AdminVideos = () => {
             onClick={
               openCreate
             }
+            disabled={
+              !courseId
+            }
             className="gap-2"
           >
 
@@ -894,7 +953,15 @@ const AdminVideos = () => {
 
       {/* TABLE */}
 
-      {isError ? (
+      {!courseId ? (
+
+        <div className="border border-border rounded-lg p-12 text-center text-muted-foreground">
+
+          Select a course to view its videos.
+
+        </div>
+
+      ) : isError ? (
 
         <div className="border rounded-lg bg-card p-8 text-center text-sm text-destructive">
 
@@ -1013,8 +1080,9 @@ const AdminVideos = () => {
 
                         <TableCell className="text-muted-foreground">
 
-                          {v.course
-                            ?.title ||
+                          {v.course_title ||
+                            v.course
+                              ?.title ||
                             courseTitle.get(
                               v.course_id
                             ) ||

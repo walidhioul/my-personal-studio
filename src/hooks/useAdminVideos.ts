@@ -357,3 +357,187 @@ export function useReorderVideos() {
     },
   });
 }
+
+
+/* =========================================================
+   PER-COURSE MUTATIONS
+   Invalidate ["admin-videos", courseId] only.
+========================================================= */
+
+export function useCreateCourseVideo() {
+  const qc =
+    useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      courseId,
+      data,
+    }: {
+      courseId: number;
+      data: admin.CreateVideoPayload;
+    }) =>
+      admin.createVideo(
+        courseId,
+        data
+      ),
+
+    onSuccess: (
+      res,
+      variables
+    ) => {
+      qc.invalidateQueries({
+        queryKey:
+          adminCourseVideoKeys.byCourse(
+            variables.courseId
+          ),
+      });
+
+      toast.success(
+        res?.message ||
+          "Video created — pending upload"
+      );
+    },
+
+    onError: (e: Error) => {
+      toast.error(
+        e.message ||
+          "Failed to create video"
+      );
+    },
+  });
+}
+
+
+export function useUpdateCourseVideo() {
+  const qc =
+    useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      courseId,
+      videoId,
+      data,
+    }: {
+      courseId: number;
+      videoId: number;
+      data: admin.UpdateVideoPayload;
+    }) =>
+      admin.updateVideo(
+        courseId,
+        videoId,
+        data
+      ),
+
+    onSuccess: (
+      res,
+      variables
+    ) => {
+      qc.invalidateQueries({
+        queryKey:
+          adminCourseVideoKeys.byCourse(
+            variables.courseId
+          ),
+      });
+
+      toast.success(
+        res?.message ||
+          "Video updated successfully"
+      );
+    },
+
+    onError: (e: Error) => {
+      toast.error(
+        e.message ||
+          "Failed to update video"
+      );
+    },
+  });
+}
+
+
+export function useDeleteCourseVideo() {
+  const qc =
+    useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      courseId,
+      videoId,
+    }: {
+      courseId: number;
+      videoId: number;
+    }) =>
+      admin.deleteVideo(
+        courseId,
+        videoId
+      ),
+
+    onSuccess: (
+      res,
+      variables
+    ) => {
+      qc.invalidateQueries({
+        queryKey:
+          adminCourseVideoKeys.byCourse(
+            variables.courseId
+          ),
+      });
+
+      toast.success(
+        res?.message ||
+          "Video deleted successfully"
+      );
+    },
+
+    onError: (e: Error) => {
+      toast.error(
+        e.message ||
+          "Failed to delete video"
+      );
+    },
+  });
+}
+
+
+export function useReorderCourseVideos() {
+  const qc =
+    useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      courseId,
+      items,
+    }: {
+      courseId: number;
+      items: admin.ReorderVideoItem[];
+    }) =>
+      admin.reorderVideos(
+        courseId,
+        items
+      ),
+
+    onSuccess: (
+      res,
+      variables
+    ) => {
+      qc.invalidateQueries({
+        queryKey:
+          adminCourseVideoKeys.byCourse(
+            variables.courseId
+          ),
+      });
+
+      toast.success(
+        res?.message ||
+          "Videos reordered successfully"
+      );
+    },
+
+    onError: (e: Error) => {
+      toast.error(
+        e.message ||
+          "Failed to reorder videos"
+      );
+    },
+  });
+}

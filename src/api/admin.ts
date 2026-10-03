@@ -187,12 +187,17 @@ export const getAdminDashboard = () =>
 export interface AdminVideo {
   id: number;
   course_id: number;
+  course_title?: string | null;
   title: string;
   description?: string | null;
+  duration?: string | null;
   order?: number | null;
   is_free_preview?: boolean;
   status?: string | null;
   bunny_video_id?: string | null;
+  library_id?: string | null;
+  created_at?: string | null;
+  player_url?: string | null;
   course?: {
     id: number;
     title: string;
@@ -220,10 +225,12 @@ export interface ReorderVideoItem {
 
 
 // GET ALL VIDEOS
-export const listAllVideos = () =>
-  apiClient.get<ApiResponse<AdminVideo[]>>(
-    "/admin/videos/pending-uploads?per_page=1000"
-  );
+// Deprecated: the admin videos page now fetches per course via
+// listCourseVideos() — kept here for reference, no longer called.
+// export const listAllVideos = () =>
+//   apiClient.get<ApiResponse<AdminVideo[]>>(
+//     "/admin/videos/pending-uploads?per_page=1000"
+//   );
 
 
 // GET VIDEOS BY COURSE

@@ -62,7 +62,7 @@ const GET_URL = "/evaluation-quizzes";
 const ADMIN_URL = "/admin/evaluation-quizzes";
 
 export const listEvaluationQuizzes = () =>
-  apiClient.get<ApiEnvelope<AdminEvaluationQuiz[]>>(GET_URL, {});
+  apiClient.get<ApiEnvelope<AdminEvaluationQuiz[]>>(GET_URL);
 
 export const getEvaluationQuiz = (id: number) =>
   apiClient.get<ApiEnvelope<AdminEvaluationQuiz>>(

@@ -71,7 +71,7 @@ class ApiClient {
     return res.json();
   }
 
-  async get<T>(endpoint: string, p0: { URL: string; }): Promise<T> {
+  async get<T>(endpoint: string): Promise<T> {
     const res = await fetch(`${this.baseUrl}${endpoint}`, {
       method: "GET",
       headers: this.getHeaders(false),

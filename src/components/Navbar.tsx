@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Menu, X, Globe } from "lucide-react";
+import { Menu, X, Globe, MailCheck } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
 import logo from "@/assets/logo.jpeg";
@@ -18,10 +18,16 @@ const Navbar = () => {
   const dashboardLabel = lang === "en" ? "Dashboard" : "لوحة التحكم";
   const welcome = lang === "en" ? `Welcome, ${user?.name ?? ""}` : `مرحباً، ${user?.name ?? ""}`;
 
+  const needsVerification = !!user && !user.email_verified_at;
+  const verifyLabel = lang === "en" ? "Verify your account" : "تأكيد حسابك";
+
+  // Placement test: hidden once a level is set; logged-out users go to login.
   const navLinks = [
     { label: t.nav.home, href: "/" },
     { label: t.nav.courses, href: "/courses" },
-    { label: lang === "en" ? "Placement Test" : "اختبار المستوى", href: "/placement-test" },
+    ...(user?.english_level
+      ? []
+      : [{ label: lang === "en" ? "Placement Test" : "اختبار المستوى", href: user ? "/placement-test" : "/login" }]),
   ];
 
   const toggleLang = () => setLang(lang === "en" ? "ar" : "en");
@@ -63,6 +69,11 @@ const Navbar = () => {
             <Globe size={16} />
             {lang === "en" ? "العربية" : "English"}
           </Button>
+          {needsVerification && (
+            <Button variant="outline" size="sm" asChild className="gap-1.5">
+              <Link to="/verify-email"><MailCheck size={16} />{verifyLabel}</Link>
+            </Button>
+          )}
           {user ? (
             <>
               <span className="text-sm font-medium text-foreground max-w-[180px] truncate">{welcome}</span>
@@ -100,6 +111,11 @@ const Navbar = () => {
               {t.nav.contact}
             </a>
             {user && <span className="text-sm font-medium text-foreground pt-1">{welcome}</span>}
+            {needsVerification && (
+              <Button variant="outline" size="sm" asChild className="gap-1.5 self-start">
+                <Link to="/verify-email" onClick={() => setMobileOpen(false)}><MailCheck size={16} />{verifyLabel}</Link>
+              </Button>
+            )}
             <div className="flex gap-2 pt-2">
               {user ? (
                 <Button size="sm" asChild><Link to={dashboardPath}>{dashboardLabel}</Link></Button>

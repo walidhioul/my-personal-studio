@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageContext";
-import { CEFRLevel } from "@/data/quizData";
+import { useAuth } from "@/context/AuthContext";
 import { useCourses } from "@/hooks/useCourses";
 import { Clock, Star, BookOpen, Award, Loader2 } from "lucide-react";
 import Navbar from "@/components/Navbar";
@@ -70,17 +70,12 @@ const levelSubtitles = {
 
 const Courses = () => {
   const { lang } = useLanguage();
-  const [userLevel, setUserLevel] = useState<CEFRLevel | null>(null);
+  const { user } = useAuth();
+  const [showAll, setShowAll] = useState(false);
+  const englishLevel = user?.english_level ?? null;
+  const userLevel = englishLevel && !showAll ? englishLevel : null;
   const [filterLevel, setFilterLevel] = useState<ApiLevel | "all">("all");
   const { data: courses, isLoading, error } = useCourses();
-
-  useEffect(() => {
-    const stored = localStorage.getItem("quizResult");
-    if (stored) {
-      const parsed = JSON.parse(stored);
-      setUserLevel(parsed.level);
-    }
-  }, []);
 
   // Filtering happens on the already-cached React Query data — no extra requests.
   const displayCourses = (courses || []).filter((c) => {
@@ -189,22 +184,30 @@ const Courses = () => {
               {lang === "en"
                 ? `Showing courses for your level: ${userLevel}`
                 : `عرض الدورات لمستواك: ${userLevel}`}
-              <button
-                className="ms-2 underline text-primary-foreground/70 hover:text-primary-foreground text-xs"
-                onClick={() => {
-                  localStorage.removeItem("quizResult");
-                  setUserLevel(null);
-                }}
-              >
-                {lang === "en" ? "Show all" : "عرض الكل"}
-              </button>
             </div>
           )}
 
-          {!userLevel && (
+          {userLevel && (
+            <div className="mt-4">
+              <Button variant="secondary" size="lg" onClick={() => setShowAll(true)}>
+                {lang === "en" ? "Show all courses" : "عرض كل الدورات"}
+              </Button>
+            </div>
+          )}
+
+          {englishLevel && showAll && (
+            <div className="mt-6">
+              <Button variant="secondary" size="lg" onClick={() => setShowAll(false)} className="gap-2">
+                <Award size={18} />
+                {lang === "en" ? `Show my level (${englishLevel})` : `عرض مستواي (${englishLevel})`}
+              </Button>
+            </div>
+          )}
+
+          {!englishLevel && (
             <div className="mt-6">
               <Button variant="secondary" size="lg" asChild className="gap-2">
-                <Link to="/placement-test">
+                <Link to={user ? "/placement-test" : "/login"}>
                   <BookOpen size={18} />
                   {lang === "en"
                     ? "Take Placement Test"

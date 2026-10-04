@@ -1,26 +1,25 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { calculateLevelFromScore, levelColors } from "@/data/quizData";
 import { ListChecks, CheckCircle2, Loader2 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { submitPlacementResult, type EvaluationQuiz } from "@/api/quiz";
+import type { EvaluationQuiz } from "@/api/quiz";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "@/hooks/use-toast";
-import { useEvaluationQuizzes } from "@/hooks/useEvaluationQuiz";
+import { useEvaluationQuizzes, useSubmitEvaluationResult } from "@/hooks/useEvaluationQuiz";
 
 const PlacementTest = () => {
   const { lang } = useLanguage();
   const navigate = useNavigate();
-  const { user } = useAuth();
-
-  
+  const { user, loading } = useAuth();
+  const submitResult = useSubmitEvaluationResult();
 
   // Store multiple selected answers for each question
   const [answers, setAnswers] = useState<Record<number, number[]>>({});
-  const [submitting, setSubmitting] = useState(false);
+  const submitting = submitResult.isPending;
 
   const { data: quizzes, isLoading, isError } = useEvaluationQuizzes();
 
@@ -87,28 +86,30 @@ const PlacementTest = () => {
     const result = calculateLevelFromScore(score, total);
     localStorage.setItem("quizResult", JSON.stringify(result));
 
-    try {
-      setSubmitting(true);
+    const pct = total > 0 ? Math.round((score / total) * 100) : 0;
 
-      await submitPlacementResult({
-        quiz_id: quiz.id,
-        user_id: user?.id ?? 0,
-        score,
-        level: result.level,
-      });
-    } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : "Failed to submit result";
-
-      toast({
-        title: lang === "en" ? "Submission failed" : "فشل الإرسال",
-        description: msg,
-        variant: "destructive",
-      });
-    } finally {
-      setSubmitting(false);
-      navigate("/result");
-    }
+    submitResult.mutate(
+      {
+        quizId: quiz.id,
+        payload: {
+          score: pct,
+          total_points: total,
+          earned_points: score,
+          passed: pct >= (quiz.passing_score ?? 0),
+          level: result.level,
+        },
+      },
+      {
+        onError: (err) => {
+          toast({
+            title: lang === "en" ? "Submission failed" : "فشل الإرسال",
+            description: err instanceof Error ? err.message : "Failed to submit result",
+            variant: "destructive",
+          });
+        },
+        onSettled: () => navigate("/result"),
+      },
+    );
   };
 
   const levels = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
@@ -141,6 +142,30 @@ const PlacementTest = () => {
     "C1",
     "C2",
   ];
+
+  if (!loading && !user) return <Navigate to="/login" replace />;
+
+  if (user?.english_level) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        <Navbar />
+        <main className="flex-1 container mx-auto px-4 py-16 text-center">
+          <h1 className="text-2xl font-bold text-foreground mb-2">
+            {lang === "en" ? "Placement test already completed" : "لقد أكملت اختبار تحديد المستوى"}
+          </h1>
+          <p className="text-muted-foreground mb-6">
+            {lang === "en"
+              ? `Your English level is ${user.english_level}.`
+              : `مستواك في الإنجليزية هو ${user.english_level}.`}
+          </p>
+          <Button asChild>
+            <Link to="/courses">{lang === "en" ? "Browse courses" : "تصفح الدورات"}</Link>
+          </Button>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background flex flex-col">

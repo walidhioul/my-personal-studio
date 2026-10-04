@@ -39,13 +39,19 @@ export async function fetchEvaluationQuizzes(): Promise<EvaluationQuiz[]> {
   return res.data ?? [];
 }
 
-export interface PlacementResultPayload {
-  quiz_id: number;
-  user_id: number | string;
+export interface EvaluationResultPayload {
   score: number;
+  total_points: number;
+  earned_points: number;
+  passed: boolean;
   level: string;
 }
 
-export async function submitPlacementResult(payload: PlacementResultPayload) {
-  return apiClient.post("/placement-test/result", payload);
+export async function submitEvaluationResult(quizId: number, payload: EvaluationResultPayload) {
+  return apiClient.post<ApiEnvelope<unknown>>(`/evaluation-quizzes/${quizId}/result`, payload);
 }
+
+// Old stub — replaced by submitEvaluationResult.
+// export async function submitPlacementResult(payload: PlacementResultPayload) {
+//   return apiClient.post("/placement-test/result", payload);
+// }

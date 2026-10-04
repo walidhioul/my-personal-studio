@@ -4,6 +4,7 @@ export interface User {
   email: string;
   role?: "admin" | "student" | string;
   email_verified_at?: string | null;
+  english_level?: string | null;
   is_active?: boolean;
   created_at?: string;
 }

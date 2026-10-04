@@ -1176,14 +1176,16 @@ const AdminVideos = () => {
 
                                     selectFile(
                                       v.course_id,
-                                      v.id
+                                      v.id,
+                                      v.title
                                     );
 
                                   } else {
 
                                     retry(
                                       v.course_id,
-                                      v.id
+                                      v.id,
+                                      v.title
                                     );
 
                                   }
@@ -1216,7 +1218,8 @@ const AdminVideos = () => {
                                   onClick={() =>
                                     selectFile(
                                       v.course_id,
-                                      v.id
+                                      v.id,
+                                      v.title
                                     )
                                   }
                                 >

@@ -54,8 +54,10 @@ export const formatEta = (seconds: number | null) => {
 export function useBunnyVideoUpload() {
   const [uploads, setUploads] = useState<Record<number, UploadState>>({});
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const targetRef = useRef<{ courseId: number; videoId: number } | null>(null);
+  const targetRef = useRef<{ courseId: number; videoId: number; title?: string } | null>(null);
   const lastFileRef = useRef<Record<number, File>>({});
+  // Placeholder title per video, kept so retry() reuses it.
+  const titleRef = useRef<Record<number, string>>({});
   const activeRef = useRef<Record<number, tus.Upload>>({});
   const sampleRef = useRef<Record<number, { time: number; bytes: number }>>({});
   const mountedRef = useRef(true);
@@ -84,10 +86,11 @@ export function useBunnyVideoUpload() {
   }, []);
 
   const runUpload = useCallback(
-    async (courseId: number, videoId: number, file: File) => {
+    async (courseId: number, videoId: number, file: File, title?: string) => {
       if (activeRef.current[videoId]) return;
 
       lastFileRef.current[videoId] = file;
+      if (title) titleRef.current[videoId] = title;
       sampleRef.current[videoId] = { time: Date.now(), bytes: 0 };
       patch(videoId, {
         phase: "starting",
@@ -117,7 +120,9 @@ export function useBunnyVideoUpload() {
           removeFingerprintOnSuccess: true,
           metadata: {
             filetype: file.type,
-            title: file.name,
+            // Use the placeholder title so Bunny doesn't rename the video
+            // to the file name. Falls back to file.name if no title is known.
+            title: titleRef.current[videoId] || file.name,
           },
           onProgress: (uploaded, total) => {
             const now = Date.now();
@@ -192,29 +197,32 @@ export function useBunnyVideoUpload() {
     [patch]
   );
 
-  const selectFile = useCallback((courseId: number, videoId: number) => {
-    targetRef.current = { courseId, videoId };
-    inputRef.current?.click();
-  }, []);
+  const selectFile = useCallback(
+    (courseId: number, videoId: number, title?: string) => {
+      targetRef.current = { courseId, videoId, title };
+      inputRef.current?.click();
+    },
+    []
+  );
 
   const handleFileSelected = useCallback(
     (file: File | undefined) => {
       const target = targetRef.current;
       if (inputRef.current) inputRef.current.value = "";
       if (!file || !target) return;
-      void runUpload(target.courseId, target.videoId, file);
+      void runUpload(target.courseId, target.videoId, file, target.title);
     },
     [runUpload]
   );
 
   const retry = useCallback(
-    (courseId: number, videoId: number) => {
+    (courseId: number, videoId: number, title?: string) => {
       const file = lastFileRef.current[videoId];
       if (!file) {
-        selectFile(courseId, videoId);
+        selectFile(courseId, videoId, title);
         return;
       }
-      void runUpload(courseId, videoId, file);
+      void runUpload(courseId, videoId, file, title);
     },
     [runUpload, selectFile]
   );

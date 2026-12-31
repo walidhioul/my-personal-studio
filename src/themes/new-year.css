@@ -1,0 +1,221 @@
+/* HSL samples from the sky, moon, stars, clouds and paper in the hero. */
+:root[data-theme="new-year"] {
+  --night: 216.3 100% 15.88%;       /* #002051 */
+  --sky: 212.86 94.03% 26.27%;     /* #043d82 */
+  --moon: 40.8 96.9% 74.71%;       /* #fdd580 */
+  --star: 43.15 95.7% 81.76%;      /* #fde4a4 */
+  --lavender: 256.5 38.46% 79.61%; /* #c2b7df */
+  --paper: 60 100% 99.61%;         /* #fffffd */
+
+  --background: 248 55% 97%;
+  --foreground: var(--night);
+  --card: var(--paper);
+  --card-foreground: var(--night);
+  --popover: var(--paper);
+  --popover-foreground: var(--night);
+  --primary: var(--sky);
+  --primary-foreground: var(--paper);
+  --secondary: 44 100% 90%;
+  --secondary-foreground: var(--night);
+  --muted: 248 48% 93%;
+  --muted-foreground: 222 30% 35%;
+  --accent: 250 60% 91%;
+  --accent-foreground: var(--night);
+  --border: 249 37% 86%;
+  --input: 230 21% 56%;
+  --ring: var(--sky);
+  --destructive: 351 76% 37%;
+  --radius: 0.9rem;
+}
+
+[data-theme="new-year"] body {
+  background: hsl(var(--background));
+}
+
+/* Keep blue text links on light backgrounds. Only filled actions turn gold. */
+[data-theme="new-year"] :is(a, button).bg-primary {
+  --primary: var(--moon);
+  --primary-foreground: var(--night);
+  border-radius: 999px;
+  font-weight: 600;
+  box-shadow: 0 3px 12px hsl(var(--moon) / 0.24),
+    inset 0 1px 0 #fef6c7;
+}
+
+[data-theme="new-year"] :is(a, button).bg-primary:hover {
+  background: hsl(var(--star));
+}
+
+[data-theme="new-year"] :focus-visible {
+  outline: 3px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+
+[data-theme="new-year"] .bg-card.border {
+  border-radius: 1.25rem;
+  box-shadow: 0 8px 30px hsl(var(--night) / 0.06);
+}
+
+[data-theme="new-year"] .bg-card.transition-shadow:hover {
+  box-shadow: 0 12px 32px hsl(var(--sky) / 0.13);
+}
+
+[data-theme="new-year"] #about .bg-accent {
+  background: linear-gradient(135deg, #fef6c7, hsl(var(--star)));
+  border-radius: 1rem;
+}
+
+[data-theme="new-year"] #courses {
+  background: linear-gradient(hsl(var(--lavender) / 0.21), hsl(var(--lavender) / 0.09));
+}
+
+/* Preserve the level and status color coding with AA contrast on light cards. */
+[data-theme="new-year"] :is(.text-green-500, .text-green-600, .text-emerald-600, .text-teal-600) {
+  @apply text-emerald-800;
+}
+
+[data-theme="new-year"] :is(.text-orange-600, .text-yellow-600) {
+  @apply text-amber-800;
+}
+
+[data-theme="new-year"] :is(.bg-emerald-500, .bg-teal-500, .bg-green-500) {
+  @apply bg-emerald-700;
+}
+
+[data-theme="new-year"] .bg-blue-500 { background-color: hsl(var(--sky)); }
+[data-theme="new-year"] .bg-indigo-500 { @apply bg-indigo-700; }
+[data-theme="new-year"] .bg-purple-500 { @apply bg-purple-700; }
+[data-theme="new-year"] .bg-yellow-500 { @apply bg-yellow-800; }
+[data-theme="new-year"] .bg-orange-500 { @apply bg-orange-700; }
+[data-theme="new-year"] :is(.bg-red-500, .bg-rose-500) { @apply bg-rose-700; }
+
+/* The shared navigation, footer and hero use the inverse palette. */
+[data-theme="new-year"] :is(header:has(nav), footer, .new-year-hero) {
+  --background: var(--night);
+  --foreground: var(--paper);
+  --muted-foreground: 235 64% 90%;
+  --primary: var(--moon);
+  --primary-foreground: var(--night);
+  --border: 216 53% 33%;
+  --ring: var(--star);
+  background-color: hsl(var(--night));
+  color: hsl(var(--paper));
+}
+
+[data-theme="new-year"] header:has(nav) {
+  border-color: hsl(var(--star) / 0.18);
+}
+
+/* Keep the existing collapsible menu until the full signed-in nav fits. */
+@media (min-width: 48rem) and (max-width: 71.99rem) {
+  [data-theme="new-year"] header:has(nav) .md\:flex { display: none; }
+  [data-theme="new-year"] header:has(nav) .md\:hidden { display: block; }
+  [data-theme="new-year"] header:has(nav) .flex.md\:hidden { display: flex; }
+}
+
+[data-theme="new-year"] :is(header:has(nav), footer#contact) a:not(.inline-flex):hover,
+[data-theme="new-year"] footer#contact h4 {
+  color: hsl(var(--star));
+}
+
+[data-theme="new-year"] footer#contact :is(p, .border-t) {
+  color: hsl(var(--muted-foreground));
+  border-color: hsl(var(--lavender) / 0.3);
+}
+
+[data-theme="new-year"] .new-year-hero {
+  text-align: center;
+  padding-bottom: clamp(2.5rem, 6vh, 5rem);
+  background-image: linear-gradient(#002051, #041a3f);
+}
+
+/* Extend the sky on wide screens without stretching or clipping the artwork. */
+[data-theme="new-year"] .new-year-sky {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(1.5px 1.5px at 18% 31%, #fde4a4, transparent) 0 0 / 197px 173px,
+    radial-gradient(2px 2px at 72% 63%, #fff, transparent) 0 0 / 313px 211px,
+    radial-gradient(ellipse at center, hsl(var(--sky)), transparent 74%);
+}
+
+@media (min-width: 48.01rem) {
+  [data-theme="new-year"] .new-year-sky::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: url("../assets/themes/new-year/background.webp") center 25% / cover;
+    mask-image: linear-gradient(90deg, black, transparent 23% 77%, black),
+      linear-gradient(transparent, black 12% 65%, transparent);
+    mask-composite: intersect;
+    opacity: 0.75;
+  }
+}
+
+[data-theme="new-year"] .new-year-sky img {
+  width: min(100%, clamp(42rem, 96svh, 75rem));
+  height: auto;
+  margin-inline: auto;
+  mask-image: linear-gradient(transparent, black 3%, black 94%, transparent),
+    radial-gradient(ellipse 54% 85% at 50% 29%, black 78%, transparent),
+    linear-gradient(90deg, transparent, black 20%, black 80%, transparent);
+  mask-composite: intersect;
+}
+
+[data-theme="new-year"] .new-year-hero .container {
+  padding-top: clamp(1rem, 2.4vh, 2rem);
+}
+
+[data-theme="new-year"] .new-year-hero h1 {
+  font-size: clamp(2rem, 3.65vw, 3.625rem);
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+[data-theme="new-year"][dir="ltr"] .new-year-hero h1 {
+  letter-spacing: -0.015em;
+  word-spacing: 0.035em;
+}
+
+[data-theme="new-year"][dir="rtl"] .new-year-hero h1 {
+  line-height: 1.4;
+}
+
+[data-theme="new-year"] .new-year-hero h1 span {
+  white-space: nowrap;
+  text-shadow: 0 0 26px hsl(var(--moon) / 0.24);
+}
+
+[data-theme="new-year"] .new-year-hero p {
+  max-width: 45rem;
+  margin: 1rem auto 0;
+  font-size: clamp(1rem, 1.25vw, 1.125rem);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+[data-theme="new-year"] .new-year-hero .flex-wrap {
+  justify-content: center;
+}
+
+[data-theme="new-year"] .new-year-hero button {
+  min-height: 3.125rem;
+  font-size: 1rem;
+  box-shadow: 0 0 28px hsl(var(--moon) / 0.22), inset 0 1px 0 #fef6c7;
+}
+
+[data-theme="new-year"] .new-year-hero button svg {
+  fill: currentColor;
+}
+
+@media (max-width: 48rem) {
+  [data-theme="new-year"] .new-year-sky img {
+    mask-image: linear-gradient(black 94%, transparent);
+  }
+
+  [data-theme="new-year"] .new-year-hero .container {
+    padding-inline: 1.25rem;
+  }
+}

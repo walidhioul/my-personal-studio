@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { formatDinars } from "@/lib/currency";
 import { useAuth } from "@/context/AuthContext";
 import { useCourses } from "@/hooks/useCourses";
 import { Clock, Star, BookOpen, Award, Loader2 } from "lucide-react";
@@ -149,7 +150,7 @@ const Courses = () => {
               ? lang === "en"
                 ? "Free"
                 : "مجاني"
-              : `${course.price} DA`}
+              : formatDinars(course.price, lang)}
           </span>
         </div>
 

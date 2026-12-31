@@ -1,4 +1,5 @@
 import { useAdminDashboard } from "@/hooks/useAdminDashboard";
+import ExchangeRatesForm from "@/components/admin/ExchangeRatesForm";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Users,
@@ -80,6 +81,7 @@ const AdminOverview = () => {
             ))}
         </div>
       )}
+      <ExchangeRatesForm />
     </div>
   );
 };

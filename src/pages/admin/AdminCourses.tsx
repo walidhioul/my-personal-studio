@@ -1,5 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { useLanguage } from "@/i18n/LanguageContext";
+import { dinarUnit, formatDinars } from "@/lib/currency";
 import * as admin from "@/api/admin";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,6 +45,7 @@ const emptyCourse = {
 const CEFR_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
 const AdminCourses = () => {
+  const { lang, t } = useLanguage();
   const qc = useQueryClient();
   const { data: courses, isLoading } = useQuery({
     queryKey: ["admin", "courses"],
@@ -173,7 +176,7 @@ const AdminCourses = () => {
                 </SelectContent>
               </Select>
               <Input
-                placeholder="Price (DZD)"
+                placeholder={`${t.rates.price} (${dinarUnit(lang)})`}
                 type="number"
                 value={form.price}
                 onChange={(e) => setForm({ ...form, price: e.target.value })}
@@ -213,7 +216,7 @@ const AdminCourses = () => {
                 <TableHead>ID</TableHead>
                 <TableHead>Title</TableHead>
                 <TableHead>Level</TableHead>
-                <TableHead>Price</TableHead>
+                <TableHead>{t.rates.price}</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -224,7 +227,7 @@ const AdminCourses = () => {
                   <TableCell className="font-medium">{c.title}</TableCell>
                   <TableCell>{c.level}</TableCell>
                   <TableCell>
-                    {Number(c.price || 0).toFixed(2)} DA
+                    {formatDinars(c.price, lang, true)}
                   </TableCell>{" "}
                   <TableCell className="text-right space-x-2">
                     <Button

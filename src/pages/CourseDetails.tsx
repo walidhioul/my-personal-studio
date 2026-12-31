@@ -6,6 +6,7 @@ import { CEFRLevel } from "@/data/quizData";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import Navbar from "@/components/Navbar";
+import CoursePrice from "@/components/CoursePrice";
 import Footer from "@/components/Footer";
 import { Clock, Star, BookOpen, CheckCircle, ArrowLeft, ArrowRight, Users, Loader2 } from "lucide-react";
 
@@ -114,9 +115,7 @@ const CourseDetails = () => {
           </div>
           <div className="space-y-6">
             <div className="bg-card border border-border rounded-xl p-6 sticky top-24">
-              <div className="text-center mb-6">
-                <div className="text-3xl font-bold text-foreground">${course.price}</div>
-              </div>
+              <CoursePrice price={course.price} />
               <div className="space-y-3 mb-6">
                 {course.duration && (
                   <div className="flex items-center justify-between text-sm">
@@ -144,9 +143,6 @@ const CourseDetails = () => {
                   {lang === "en" ? "Start Learning" : "ابدأ التعلم"}
                 </Link>
               </Button>
-              <p className="text-xs text-muted-foreground text-center mt-3">
-                {lang === "en" ? "30-day money back guarantee" : "ضمان استرداد الأموال خلال 30 يومًا"}
-              </p>
             </div>
           </div>
         </div>

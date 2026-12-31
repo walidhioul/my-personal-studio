@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { formatDinars } from "@/lib/currency";
 import { useHomePageData } from "@/hooks/useHomePageData";
 import { resolveAsset } from "@/config/api";
 
@@ -76,7 +77,7 @@ const PopularCourses = () => {
                         ? lang === "en"
                           ? "Free"
                           : "مجاني"
-                        : `${c.price} DA`}
+                        : formatDinars(c.price, lang)}
                     </span>
                   </div>
 

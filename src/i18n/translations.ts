@@ -10,25 +10,57 @@ export const translations = {
       startLearning: "Start Learning",
     },
     hero: {
-      titleLine1: "Launch Your",
-      titleLine2: "English Journey",
-      titleHighlight: "to Success",
+      titleLine1: "To the moon,",
+      titleLine2: "stars and back",
+      titleHighlight: "with English!",
       description:
-        "Master English with personalized lessons, structured courses, and expert guidance. From A1 to C2, I'll help you reach fluency faster than ever.",
+        "Let’s reach the moon together with English!\nDifferent online lessons and programs for adults and children just a click from your home!",
       cta: "Start Your Journey",
       demo: "Watch Demo",
     },
     why: {
-      title: "Why Choose My English Academy?",
-      subtitle:
-        "Experience personalized learning with proven methods that have helped hundreds of students achieve fluency",
+      title: "Why choose To The Moon With English?",
       features: [
-        { title: "Structured Learning Path", desc: "Follow a clear progression from A1 to C2 levels with carefully designed curriculum and milestones." },
-        { title: "Live & Recorded Lessons", desc: "Access high-quality video lessons anytime and join interactive live sessions for real-time practice." },
-        { title: "Certified Progress", desc: "Earn recognized certificates as you complete each level and track your improvement journey." },
-        { title: "Personal Attention", desc: "Get individual feedback, customized study plans, and direct access to your instructor." },
-        { title: "Learn Anywhere", desc: "Access your courses on any device with our responsive platform and mobile-friendly design." },
-        { title: "Bilingual Support", desc: "Learn with English-Arabic support, making complex concepts easier to understand." },
+        {
+          emoji: "🚀",
+          title: "Live & Recorded Lessons",
+          desc: "Choose between interactive live lessons and recorded courses you can revisit whenever you want.",
+        },
+        {
+          emoji: "🗒️",
+          title: "Placement Test",
+          desc: "Discover your current English level and find the right starting point for your journey.",
+        },
+        {
+          emoji: "📚",
+          title: "Learn in a Simple and Fun Way",
+          desc: "We make English easier to understand through engaging lessons, practical examples, interactive activities, and useful online learning materials.",
+        },
+        {
+          emoji: "🌍",
+          title: "Improve All Four English Skills",
+          desc: "Develop your speaking, listening, reading, and writing skills while building a strong foundation in grammar and vocabulary.",
+        },
+        {
+          emoji: "🎯",
+          title: "Lessons for Every Level",
+          desc: "Whether you’re a beginner or an advanced learner, you’ll find learning materials and courses designed to help you move forward.",
+        },
+        {
+          emoji: "💡",
+          title: "Practical English for Real Life",
+          desc: "Learn English you can actually use in everyday conversations, studies, work, travel, and beyond.",
+        },
+        {
+          emoji: "✅",
+          title: "Affordable Learning",
+          desc: "Quality English education at a price that makes learning accessible.",
+        },
+        {
+          emoji: "🏅",
+          title: "Certificates of Achievement",
+          desc: "Celebrate your progress and receive a certificate when you successfully complete eligible courses.",
+        },
       ],
     },
     courses: {
@@ -97,25 +129,57 @@ export const translations = {
       startLearning: "ابدأ التعلم",
     },
     hero: {
-      titleLine1: "انطلق في",
-      titleLine2: "رحلتك الإنجليزية",
-      titleHighlight: "نحو النجاح",
+      titleLine1: "إلى القمر والنجوم",
+      titleLine2: "ذهابًا وإيابًا",
+      titleHighlight: "مع الإنجليزية!",
       description:
-        "أتقن اللغة الإنجليزية مع دروس مخصصة، ودورات منظمة، وإرشاد متخصص. من A1 إلى C2، سأساعدك على تحقيق الطلاقة أسرع من أي وقت مضى.",
+        "لنصل إلى القمر معًا بالإنجليزية!\nدروس وبرامج متنوعة عبر الإنترنت للكبار والصغار، من منزلك وبنقرة واحدة!",
       cta: "ابدأ رحلتك",
       demo: "شاهد العرض",
     },
     why: {
-      title: "لماذا تختار أكاديميتي للإنجليزية؟",
-      subtitle:
-        "تجربة تعلم شخصية بأساليب مثبتة ساعدت مئات الطلاب على تحقيق الطلاقة",
+      title: "لماذا تختار To The Moon With English؟",
       features: [
-        { title: "مسار تعلم منظم", desc: "اتبع تقدمًا واضحًا من المستوى A1 إلى C2 مع منهج مصمم بعناية ومعالم محددة." },
-        { title: "دروس مباشرة ومسجلة", desc: "الوصول إلى دروس فيديو عالية الجودة في أي وقت والانضمام إلى جلسات تفاعلية مباشرة." },
-        { title: "تقدم معتمد", desc: "احصل على شهادات معترف بها عند إكمال كل مستوى وتتبع رحلة تحسنك." },
-        { title: "اهتمام شخصي", desc: "احصل على ملاحظات فردية وخطط دراسية مخصصة ووصول مباشر لمدربك." },
-        { title: "تعلم من أي مكان", desc: "الوصول إلى دوراتك على أي جهاز مع منصتنا المتجاوبة والمتوافقة مع الهاتف." },
-        { title: "دعم ثنائي اللغة", desc: "تعلم مع دعم إنجليزي-عربي، مما يجعل المفاهيم المعقدة أسهل للفهم." },
+        {
+          emoji: "🚀",
+          title: "دروس مباشرة ومسجّلة",
+          desc: "اختر بين دروس مباشرة تفاعلية ودورات مسجّلة يمكنك الرجوع إليها متى شئت.",
+        },
+        {
+          emoji: "🗒️",
+          title: "اختبار تحديد المستوى",
+          desc: "اكتشف مستواك الحالي في اللغة الإنجليزية وحدّد نقطة البداية المناسبة لرحلتك.",
+        },
+        {
+          emoji: "📚",
+          title: "تعلّم بطريقة بسيطة وممتعة",
+          desc: "نبسّط لك الإنجليزية من خلال دروس شيّقة وأمثلة عملية وأنشطة تفاعلية ومواد تعليمية مفيدة عبر الإنترنت.",
+        },
+        {
+          emoji: "🌍",
+          title: "طوّر مهاراتك الأربع في الإنجليزية",
+          desc: "طوّر مهاراتك في التحدث والاستماع والقراءة والكتابة، وابنِ أساسًا متينًا في القواعد والمفردات.",
+        },
+        {
+          emoji: "🎯",
+          title: "دروس لكل مستوى",
+          desc: "سواء كنت مبتدئًا أو في مستوى متقدم، ستجد مواد تعليمية ودورات مصممة لمساعدتك على التقدّم.",
+        },
+        {
+          emoji: "💡",
+          title: "الإنجليزية في الحياة اليومية",
+          desc: "تعلّم الإنجليزية التي تحتاجها في محادثاتك اليومية ودراستك وعملك وأسفارك وغيرها من مواقف الحياة.",
+        },
+        {
+          emoji: "✅",
+          title: "تعلّم بأسعار مناسبة",
+          desc: "تعليم عالي الجودة للغة الإنجليزية بسعر يجعل التعلّم في متناول الجميع.",
+        },
+        {
+          emoji: "🏅",
+          title: "شهادات إنجاز",
+          desc: "احتفل بتقدّمك واحصل على شهادة عندما تُكمل بنجاح إحدى الدورات التي تمنح شهادات.",
+        },
       ],
     },
     courses: {

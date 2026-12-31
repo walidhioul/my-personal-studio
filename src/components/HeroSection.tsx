@@ -26,13 +26,13 @@ const HeroSection = () => {
       <div className="container mx-auto px-4 flex flex-col md:flex-row items-center gap-12">
         <div className="flex-1 space-y-6">
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-foreground leading-tight">
-            {t.hero.titleLine1}
-            {isNewYear ? " " : <br />}
+            {t.hero.titleLine1}{" "}
+            {!isNewYear && <br />}
             {t.hero.titleLine2}{" "}
             <span className="text-primary">{t.hero.titleHighlight}</span>
           </h1>
 
-          <p className="text-muted-foreground text-lg max-w-lg">
+          <p className="text-muted-foreground text-lg max-w-lg whitespace-pre-line">
             {t.hero.description}
           </p>
 
